@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Echoform Invention Dock</title>
+<style>
+  :root{
+    --bg:#0b0f14; --panel:#101821; --ink:#d9f1ff; --muted:#87a3b7; --accent:#6fe3ff; --accent2:#b476ff; --good:#7CFFB2; --warn:#FFD66F; --bad:#FF7A7A;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(1200px 800px at 70% -10%, #142233 0%, #0b0f14 60%);color:var(--ink);font:16px/1.5 system-ui,Segoe UI,Roboto,Inter,Arial}
+  header{position:sticky;top:0;z-index:10;background:linear-gradient(180deg, rgba(16,24,33,.96), rgba(16,24,33,.75));backdrop-filter:blur(8px);border-bottom:1px solid #193041}
+  .wrap{max-width:1200px;margin:0 auto;padding:18px}
+  h1{margin:.2rem 0 0;font-weight:800;letter-spacing:.2px}
+  .sub{color:var(--muted);font-size:.95rem}
+  main{display:grid;grid-template-columns:380px 1fr;gap:18px;align-items:start;padding:18px;max-width:1200px;margin:0 auto}
+  @media (max-width:980px){main{grid-template-columns:1fr}}
+  .card{background:linear-gradient(180deg,#0f1720,#0b1119);border:1px solid #1b2e3f;border-radius:18px;padding:16px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+  .card h2{margin:.2rem 0 10px;font-size:1.05rem;color:#cce9ff}
+  label{display:block;margin:.6rem 0 .2rem;color:#c6e3fa;font-size:.9rem}
+  input[type="text"], textarea, select{width:100%;background:#0c141d;border:1px solid #1a2c3d;color:var(--ink);padding:10px 12px;border-radius:12px;outline:none}
+  textarea{min-height:110px;resize:vertical}
+  .row{display:flex;gap:10px}
+  .row>*{flex:1}
+  .tagline{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .tag{padding:6px 10px;border-radius:999px;border:1px solid #23465f;color:#a7d7f7;background:#0b1520;font-size:.85rem}
+  .pill{display:inline-flex;align-items:center;gap:8px;padding:6px 10px;border-radius:999px;border:1px solid #23465f;color:#a7d7f7;background:#0b1520;font-size:.85rem}
+  .muted{color:var(--muted)}
+  button{background:linear-gradient(180deg,#17283a,#132233);color:var(--ink);border:1px solid #24455f;border-radius:14px;padding:10px 14px;cursor:pointer}
+  button:hover{filter:brightness(1.1)}
+  button.ghost{background:transparent;border-color:#2a4b66}
+  .btnbar{display:flex;gap:10px;flex-wrap:wrap}
+
+  /* ORBIT VIS */
+  .orbital{position:relative;min-height:360px;border-radius:16px;background:radial-gradient(400px 260px at 50% 10%, rgba(111,227,255,.08), rgba(180,118,255,.06) 60%, transparent 70%),
+  linear-gradient(180deg, rgba(26,43,60,.6), rgba(16,24,33,.6));
+  border:1px solid #1f3a52;overflow:hidden}
+  .center-core{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:120px;height:120px;border-radius:50%;background:radial-gradient(circle at 30% 30%, #6fe3ff, #b476ff 60%, transparent 62%);
+    box-shadow:0 0 40px #6fe3ff55, 0 0 90px #b476ff44 inset, 0 0 120px #6fe3ff22 inset;border:1px solid #2d5977}
+  .ring{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:50%;border:1px dashed #2a4e6a;opacity:.8}
+  .ring.pred{width:260px;height:260px;box-shadow:0 0 40px #ff7a7a11 inset}
+  .ring.disr{width:320px;height:320px;box-shadow:0 0 40px #ffd66f11 inset}
+  .ring.mim{width:380px;height:380px;box-shadow:0 0 40px #7cffb211 inset}
+
+  .orb{position:absolute;width:12px;height:12px;border-radius:50%;background:conic-gradient(from 0deg,#6fe3ff,#b476ff,#6fe3ff);
+    box-shadow:0 0 12px #6fe3ff,0 0 22px #b476ff33}
+  /* Orbits */
+  .orbit{position:absolute;left:50%;top:50%;transform-style:preserve-3d;animation:spin linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  .legend{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+  .legend .pill .dot{width:10px;height:10px;border-radius:50%}
+  .dot.pred{background:var(--bad)}
+  .dot.disr{background:var(--warn)}
+  .dot.mim{background:var(--good)}
+
+  /* Upload */
+  .drop{border:2px dashed #275072;border-radius:14px;padding:16px;text-align:center;color:#a9c9df;background:#0a1420}
+  .filelist{margin-top:10px;max-height:140px;overflow:auto;border:1px solid #1a3346;border-radius:10px}
+  .filelist div{padding:8px 10px;border-bottom:1px solid #112234}
+
+  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+  @media (max-width:720px){.grid{grid-template-columns:1fr}}
+
+  .score{font-weight:700}
+  .rec{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:10px;border:1px solid #203a51;border-radius:14px;margin:10px 0;background:#0c1622}
+  .rec small{color:var(--muted)}
+
+  footer{opacity:.7;text-align:center;font-size:.85rem;padding:20px}
+</style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <h1>Echoform Invention Dock</h1>
+      <div class="sub">Type your invention, attach artefacts, and let the suitability engine suggest consent-first <em>contact</em>, safe <em>mimicry</em> labs, and <em>counter‑abduction</em> protections. Local-first — nothing leaves your device unless you export.</div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Left: form -->
+    <section class="card">
+      <h2>Invention details</h2>
+      <label>Title</label>
+      <input id="title" type="text" placeholder="e.g., Phase-Tuned Field Coupler" />
+
+      <label>Description</label>
+      <textarea id="desc" placeholder="What it is, how it behaves, intent…"></textarea>
+
+      <div class="grid">
+        <div>
+          <label>Primary intent</label>
+          <select id="intent">
+            <option value="contact">Contact (consent‑first)</option>
+            <option value="mimicry">Mimicry / decoy testing</option>
+            <option value="protection">Counter‑abduction / shielding</option>
+          </select>
+        </div>
+        <div>
+          <label>Energy profile</label>
+          <select id="energy">
+            <option value="low">Low & coherent</option>
+            <option value="medium">Medium / pulsed</option>
+            <option value="high">High / radiant</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid">
+        <div>
+          <label>Footprint</label>
+          <select id="footprint">
+            <option value="micro">Micro (handheld)</option>
+            <option value="bench">Bench / rack</option>
+            <option value="field">Field install</option>
+          </select>
+        </div>
+        <div>
+          <label>Noise signature</label>
+          <select id="noise">
+            <option value="quiet">Quiet (clean spectrum)</option>
+            <option value="noisy">Noisy (broadband / flicker)</option>
+          </select>
+        </div>
+      </div>
+
+      <label>Tags (comma‑separated)</label>
+      <input id="tags" type="text" placeholder="e.g., plasma, ley, phase‑gate" />
+
+      <h2 style="margin-top:12px">Geometry (nodes & faces)</h2>
+      <div class="grid">
+        <div>
+          <label>Nodes</label>
+          <textarea id="nodes" placeholder="Define nodes. Examples:\nA(0,0,0)\nB(1,0,0)\nC(0,1,0)\nD(0,0,1)"></textarea>
+        </div>
+        <div>
+          <label>Faces</label>
+          <textarea id="faces" placeholder="List faces as space‑separated node IDs, one face per line. Examples:\nA B C\nA C D\nA D B\nB D C"></textarea>
+        </div>
+      </div>
+      <div id="geomstats" class="muted" style="margin-top:6px">Tip: you can also paste CSV for nodes like <code>id,x,y,z</code>.</div>
+
+      <label style="margin-top:10px">Attach files</label>
+      <div id="drop" class="drop">Drop files here or <button id="browse" type="button" class="ghost">browse</button>
+        <input id="file" type="file" multiple hidden></div>
+      <div id="files" class="filelist" aria-live="polite"></div>
+
+      <div class="btnbar" style="margin-top:12px">
+        <button id="analyze">Analyze suitability</button>
+        <button id="save" class="ghost">Save locally</button>
+        <button id="export" class="ghost">Export JSON</button>
+        <button id="reset" class="ghost">Reset</button>
+      </div>
+      <div class="tagline"><span class="tag">Local‑only</span><span class="tag">Consent‑first</span><span class="tag">No Jung</span></div>
+    </section>
+
+    <!-- Right: visual + results -->
+    <section class="card">
+      <h2>Field placement & visualization</h2>
+      <div class="orbital" id="orbital">
+        <div class="center-core" title="Core: your invention's locus"></div>
+        <div class="ring pred" title="Predator disruption ring"></div>
+        <div class="ring disr" title="Adaptive settling ring"></div>
+        <div class="ring mim" title="Mimicry/decoy ring"></div>
+      </div>
+      <div class="legend">
+        <span class="pill"><span class="dot pred"></span> Predator disruption</span>
+        <span class="pill"><span class="dot disr"></span> Adaptive settling</span>
+        <span class="pill"><span class="dot mim"></span> Mimicry</span>
+      </div>
+
+      <div id="scores" style="margin-top:10px" class="muted">Run analysis to see suitability scores.</div>
+      <div id="recs"></div>
+    </section>
+  </main>
+
+  <footer>
+    Built for investors, technologists, and light‑warriors. Your artefacts stay on your device until you export.
+  </footer>
+
+<script>
+(() => {
+  const $ = sel => document.querySelector(sel);
+  const el = {
+    title: $('#title'), desc: $('#desc'), intent: $('#intent'), energy: $('#energy'), footprint: $('#footprint'), noise: $('#noise'), tags: $('#tags'),
+    nodes: $('#nodes'), faces: $('#faces'),
+    drop: $('#drop'), file: $('#file'), browse: $('#browse'), files: $('#files'), analyze: $('#analyze'), save: $('#save'), export: $('#export'), reset: $('#reset'),
+    orbital: $('#orbital'), scores: $('#scores'), recs: $('#recs'), geomstats: $('#geomstats')
+  };
+
+  // --- Local state ---
+  let state = { title:'', desc:'', intent:'contact', energy:'low', footprint:'micro', noise:'quiet', tags:[], nodesText:'', facesText:'', files:[], geometry:null };
+
+  // Load from localStorage if present
+  try{ const saved = localStorage.getItem('echoform-dock'); if(saved){ state = JSON.parse(saved); populateForm(); renderFiles(); } }catch(e){}
+
+  function populateForm(){
+    el.title.value = state.title||''; el.desc.value=state.desc||''; el.intent.value=state.intent||'contact'; el.energy.value=state.energy||'low';
+    el.footprint.value=state.footprint||'micro'; el.noise.value=state.noise||'quiet'; el.tags.value=(state.tags||[]).join(', ');
+    el.nodes.value = state.nodesText||''; el.faces.value = state.facesText||'';
+  }
+
+  function syncState(){
+    state.title = el.title.value.trim();
+    state.desc = el.desc.value.trim();
+    state.intent = el.intent.value;
+    state.energy = el.energy.value;
+    state.footprint = el.footprint.value;
+    state.noise = el.noise.value;
+    state.tags = el.tags.value.split(',').map(s=>s.trim()).filter(Boolean);
+    state.nodesText = el.nodes.value.trim();
+    state.facesText = el.faces.value.trim();
+  }
+
+  // --- File handling (in-memory) ---
+  el.browse.addEventListener('click', () => el.file.click());
+  el.file.addEventListener('change', (e)=> ingestFiles(e.target.files));
+  el.drop.addEventListener('dragover', e => { e.preventDefault(); el.drop.style.borderColor = '#6fe3ff'; });
+  el.drop.addEventListener('dragleave', e => { el.drop.style.borderColor = '#275072'; });
+  el.drop.addEventListener('drop', e => { e.preventDefault(); el.drop.style.borderColor = '#275072'; ingestFiles(e.dataTransfer.files); });
+
+  function ingestFiles(list){
+    const files = Array.from(list||[]);
+    files.forEach(f=>{
+      const reader = new FileReader();
+      reader.onload = ev => {
+        state.files.push({ name:f.name, type:f.type, size:f.size, data:ev.target.result });
+        renderFiles();
+      };
+      reader.readAsDataURL(f); // base64 for local export
+    });
+  }
+
+  function renderFiles(){
+    el.files.innerHTML = state.files.length ? '' : '<div class="muted" style="padding:8px">No files attached yet.</div>';
+    state.files.forEach((f, i)=>{
+      const row = document.createElement('div');
+      row.innerHTML = `<strong>${f.name}</strong> <small class=\"muted\">${(f.size/1024).toFixed(1)} KB</small>`;
+      const rm = document.createElement('button'); rm.className='ghost'; rm.textContent='Remove'; rm.style.float='right';
+      rm.onclick = () => { state.files.splice(i,1); renderFiles(); };
+      row.appendChild(rm); el.files.appendChild(row);
+    });
+  }
+
+  // --- Geometry parsing ---
+  function parseNodes(text){
+    // Accept formats: A(0,0,0) or id,x,y,z lines (CSV). Z optional.
+    const lines = text.split(/\n+/).map(s=>s.trim()).filter(Boolean);
+    const nodes = new Map();
+    for(const line of lines){
+      const m = line.match(/^([A-Za-z0-9_\-]+)\s*\(\s*([\-0-9\.eE]+)\s*,\s*([\-0-9\.eE]+)\s*(?:,\s*([\-0-9\.eE]+)\s*)?\)$/);
+      if(m){ nodes.set(m[1], [parseFloat(m[2]), parseFloat(m[3]), m[4]!==undefined?parseFloat(m[4]):0]); continue; }
+      const parts = line.split(/\s*,\s*/);
+      if(parts.length>=3){ const id=parts[0]; const x=parseFloat(parts[1]); const y=parseFloat(parts[2]); const z=parts[3]!==undefined?parseFloat(parts[3]):0; if(id && !Number.isNaN(x) && !Number.isNaN(y)) nodes.set(id,[x,y,z]); }
+    }
+    return nodes;
+  }
+
+  function parseFaces(text){
+    // Each line: A B C [D ...]
+    const lines = text.split(/\n+/).map(s=>s.trim()).filter(Boolean);
+    const faces = [];
+    for(const line of lines){
+      const ids = line.split(/\s+/).filter(Boolean);
+      if(ids.length>=3) faces.push(ids);
+    }
+    return faces;
+  }
+
+  function edgesFromFaces(faces){
+    const set = new Set();
+    for(const f of faces){
+      for(let i=0;i<f.length;i++){
+        const a=f[i], b=f[(i+1)%f.length];
+        const e = [a,b].sort().join('~');
+        set.add(e);
+      }
+    }
+    return Array.from(set).map(s=>s.split('~'));
+  }
+
+  function centroid(nodes){
+    const vals = Array.from(nodes.values());
+    if(!vals.length) return [0,0,0];
+    const c=[0,0,0];
+    vals.forEach(([x,y,z])=>{c[0]+=x;c[1]+=y;c[2]+=z});
+    return c.map(v=>v/vals.length);
+  }
+
+  function euler(V,E,F){ return V - E + F; }
+
+  function summarizeGeometry(nodes, faces){
+    const V = nodes.size; const E = edgesFromFaces(faces).length; const F = faces.length;
+    const chi = euler(V,E,F);
+    const c = centroid(nodes);
+    return { V,E,F,chi,centroid:c };
+  }
+
+  // --- Orbital viz (rings + orbs) ---
+  const orbits = [];
+  function resetOrbits(){ orbits.forEach(o=>o.remove()); orbits.length=0; }
+  function addOrbit(radius, duration, count){
+    const orbit = document.createElement('div');
+    orbit.className = 'orbit';
+    orbit.style.width = orbit.style.height = radius*2 + 'px';
+    orbit.style.marginLeft = orbit.style.marginTop = -(radius) + 'px';
+    orbit.style.animationDuration = duration + 's';
+    for(let i=0;i<count;i++){
+      const orb = document.createElement('div');
+      orb.className='orb';
+      const angle = (i/count)*360;
+      orb.style.left = '50%'; orb.style.top='50%';
+      orb.style.transform = `rotate(${angle}deg) translate(${radius}px) translate(-6px,-6px)`;
+      orbit.appendChild(orb);
+    }
+    el.orbital.appendChild(orbit); orbits.push(orbit);
+  }
+  // idle vis
+  addOrbit(95, 14, 6); addOrbit(130, 18, 8); addOrbit(160, 26, 10);
+
+  // --- Suitability places ---
+  const PLACES = [
+    { id:'phase', name:'Phase‑shifted orbital', kind:'contact', safety:0.92, stealth:0.88, stability:0.70, notes:'High consent visibility; low terrestrial interference.' },
+    { id:'ion', name:'Liminal ionosphere', kind:'mimicry', safety:0.84, stealth:0.81, stability:0.66, notes:'Blends with sprites/auroras; good for decoys.' },
+    { id:'ocean', name:'Sub‑oceanic vault', kind:'protection', safety:0.90, stealth:0.86, stability:0.78, notes:'Dampens signatures; strong isolation.' },
+    { id:'cavern', name:'Inner‑world cavern', kind:'contact', safety:0.76, stealth:0.77, stability:0.74, notes:'Geode resonance; controlled ingress via phase‑gates.' },
+    { id:'slip', name:'Inter‑nodal slipstream', kind:'mimicry', safety:0.80, stealth:0.92, stability:0.60, notes:'Excellent stealth; requires precise gating.' },
+    { id:'corona', name:'Solar anchorage (proxy)', kind:'protection', safety:0.70, stealth:0.95, stability:0.50, notes:'Use as remote instantiation anchor; high requirements.' }
+  ];
+
+  function scoreSuitability(geom){
+    // Geometry influence
+    const complexity = Math.max(1, (geom.F + geom.E) / Math.max(1, geom.V)); // faces & edges per node
+    const coherence = Math.max(0, 1 - Math.tanh((complexity-3)/4)); // higher complexity -> lower coherence
+    const agility = Math.min(1, 0.5 + Math.tanh((3-complexity)/3));
+    const shield = Math.min(1, 0.5 + Math.tanh((complexity-2)/3));
+    const stability = Math.min(1, 0.4 + Math.tanh((geom.E/Math.max(1,geom.F)) / 3));
+    return { complexity, coherence, agility, shield, stability };
+  }
+
+  function rankPlaces(intent, gi){
+    return PLACES.map(p=>{
+      let s = 0;
+      if(intent==='contact'){ s = 0.45*p.safety + 0.35*p.stealth + 0.20*p.stability + 0.30*gi.coherence; }
+      if(intent==='mimicry'){ s = 0.30*p.safety + 0.40*p.stealth + 0.30*p.stability + 0.30*gi.agility; }
+      if(intent==='protection'){ s = 0.55*p.safety + 0.25*p.stealth + 0.20*p.stability + 0.35*gi.shield; }
+      return {...p, score:s};
+    }).sort((a,b)=>b.score-a.score);
+  }
+
+  function updateVizByGeometry(gi){
+    resetOrbits();
+    const baseR = 90; const layers = Math.min(6, Math.max(3, Math.round(gi.complexity)+2));
+    for(let i=0;i<layers;i++){
+      const r = baseR + i*28;
+      addOrbit(r, 12 + i*4, 6 + i*2);
+    }
+  }
+
+  // --- Buttons ---
+  el.analyze.addEventListener('click', () => {
+    syncState();
+    const nodes = parseNodes(state.nodesText);
+    const faces = parseFaces(state.facesText);
+    const geom = summarizeGeometry(nodes, faces);
+    state.geometry = { nodes: Array.from(nodes.entries()), faces, summary: geom };
+
+    const gi = scoreSuitability(geom);
+    updateVizByGeometry(gi);
+
+    el.geomstats.innerHTML = `Nodes: <b>${geom.V}</b> · Edges: <b>${geom.E}</b> · Faces: <b>${geom.F}</b> · Euler χ: <b>${geom.chi}</b> · Centroid: <b>[${geom.centroid.map(n=>n.toFixed(2)).join(', ')}]</b>`;
+
+    const ranksContact = rankPlaces('contact', gi);
+    const ranksMimic = rankPlaces('mimicry', gi);
+    const ranksProt = rankPlaces('protection', gi);
+
+    el.scores.innerHTML = `
+      <div class="rec"><div><b>Complexity</b> <small>faces+edges per node</small></div><div class="score">${gi.complexity.toFixed(2)}</div></div>
+      <div class="rec"><div><b>Coherence</b> <small>contact suitability</small></div><div class="score">${gi.coherence.toFixed(2)}</div></div>
+      <div class="rec"><div><b>Agility</b> <small>mimicry/decoy suitability</small></div><div class="score">${gi.agility.toFixed(2)}</div></div>
+      <div class="rec"><div><b>Shielding</b> <small>counter‑abduction</small></div><div class="score">${gi.shield.toFixed(2)}</div></div>
+      <div class="rec"><div><b>Stability</b> <small>structural balance</small></div><div class="score">${gi.stability.toFixed(2)}</div></div>
+    `;
+
+    const mk = (top) => `
+      <div class="rec">
+        <div>
+          <div><b>${top.name}</b></div>
+          <small>${top.notes}</small>
+        </div>
+        <div class="score">${(top.score*100).toFixed(0)}%</div>
+      </div>`;
+
+    el.recs.innerHTML = `
+      <h2>Recommended placement</h2>
+      <div class="grid">
+        <div>
+          <h3 style="margin:.2rem 0">Contact</h3>
+          ${mk(ranksContact[0])}
+        </div>
+        <div>
+          <h3 style="margin:.2rem 0">Mimicry</h3>
+          ${mk(ranksMimic[0])}
+        </div>
+        <div>
+          <h3 style="margin:.2rem 0">Counter‑abduction</h3>
+          ${mk(ranksProt[0])}
+        </div>
+      </div>
+    `;
+
+    persist();
+  });
+
+  function persist(){ try{ localStorage.setItem('echoform-dock', JSON.stringify(state)); }catch(e){} }
+
+  el.save.addEventListener('click', () => { syncState(); persist(); alert('Saved locally.'); });
+  el.export.addEventListener('click', () => {
+    syncState();
+    const payload = JSON.stringify(state, null, 2);
+    const blob = new Blob([payload], {type:'application/json'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = (state.title||'invention') + '.echoform.json'; a.click(); URL.revokeObjectURL(url);
+  });
+  el.reset.addEventListener('click', () => { localStorage.removeItem('echoform-dock'); location.reload(); });
+})();
+</script>
+</body>
+</html>
